@@ -8,6 +8,8 @@ Mis Costos es una aplicación gratuita para Android, pensada para quienes cocina
 - Sin crear una cuenta.
 - Funciona sin internet: sus recetas quedan solo en su teléfono.
 
+**▶ [Vea cómo funciona en este video de un minuto y medio](https://youtu.be/6OXZ2J0qHu0)**
+
 <p>
   <img src="docs/screenshots/recipes-light.png" width="24%" alt="Lista de recetas en tema claro">
   <img src="docs/screenshots/recipe-light.png" width="24%" alt="Detalle de una receta con el precio por porción">
