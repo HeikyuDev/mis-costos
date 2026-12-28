@@ -108,10 +108,13 @@ jobs:
           fi
           "$tools/zipalign" -c -P 16 4 "out/$APK"
           "$tools/aapt2" dump badging "out/$APK" > badging.txt
-          head -1 badging.txt; grep uses-permission badging.txt || true
+          head -1 badging.txt; grep '^uses-permission' badging.txt || true
           grep -q "^package: name='com.heikyudev.miscostos' versionCode='$VERSION_CODE'" badging.txt
           if grep -q application-debuggable badging.txt; then echo "::error::The APK is debuggable"; exit 1; fi
-          if grep -Eq "uses-permission.*'android.permission.(INTERNET|RECORD_AUDIO|READ_EXTERNAL_STORAGE|SYSTEM_ALERT_WINDOW)'" badging.txt; then
+          # The manifest lists what the app declares; badging adds permissions that Android infers.
+          "$tools/aapt2" dump xmltree --file AndroidManifest.xml "out/$APK" > manifest.txt
+          grep -q 'android.permission.CAMERA"' manifest.txt
+          if grep -Eq '"android.permission.(INTERNET|RECORD_AUDIO|READ_EXTERNAL_STORAGE|SYSTEM_ALERT_WINDOW)"' manifest.txt; then
             echo "::error::The APK asks for a permission it should not have"; exit 1
           fi
           cp in/THIRD_PARTY_NOTICES.txt out/
