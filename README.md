@@ -72,6 +72,8 @@ Haga un respaldo cada tanto: si pierde o rompe el teléfono, es la única forma 
 
 La aplicación no tiene permiso para usar internet, así que no puede enviar sus datos a ningún lado. Solo pide la cámara si decide sacar una foto. En teléfonos con Android 9 o anterior también pide acceso al almacenamiento para guardarla.
 
----
+## ¿Programa y quiere aportar?
 
-¿Quiere ver el código o colaborar? Lea la [guía para desarrolladores](docs/desarrollo.md). Código bajo licencia [MIT](LICENSE). [Avisos de las bibliotecas incluidas](THIRD_PARTY_NOTICES.txt).
+El proyecto es abierto: puede sumar una función, corregir un error o [proponer una idea](https://github.com/HeikyuDev/mis-costos/issues). Empiece por [cómo aportar](CONTRIBUTING.md) y la [guía para desarrolladores](docs/desarrollo.md).
+
+Código bajo licencia [MIT](LICENSE). [Avisos de las bibliotecas incluidas](THIRD_PARTY_NOTICES.txt).
