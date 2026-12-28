@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { deleteDraftFile, writeDraftFile } from '@/data/draft-file';
 import { RuleError } from '@/data/repository';
 import { LIMITS, validateRecipe, type ItemDraft, type RecipeDraft } from '@/domain/drafts';
@@ -72,6 +72,12 @@ export default function RecipeEditor() {
     if (recovery?.photo) void picker.attach(recovery.photo);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when a recovered recipe opens
   }, []);
+
+  function openPicker() {
+    // Otherwise the field behind the picker would keep the focus and the keyboard.
+    Keyboard.dismiss();
+    setPicking(true);
+  }
 
   function pickItem(item: ItemDraft) {
     setPicking(false);
@@ -156,7 +162,7 @@ export default function RecipeEditor() {
                 />
               );
             })}
-            <Button kind="secondary" icon="plus" label="Agregar componente" onPress={() => setPicking(true)} />
+            <Button kind="secondary" icon="plus" label="Agregar componente" onPress={() => openPicker()} />
           </Section>
 
           <Section title="Costos adicionales" hint="Mano de obra, gas, envío… por receta completa.">

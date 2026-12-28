@@ -1,6 +1,6 @@
 import { randomUUID } from 'expo-crypto';
 import { useEffect, useState } from 'react';
-import { BackHandler, FlatList, KeyboardAvoidingView, View } from 'react-native';
+import { BackHandler, FlatList, Keyboard, KeyboardAvoidingView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ItemDraft } from '@/domain/drafts';
 import { formatQuantity } from '@/domain/numbers';
@@ -48,6 +48,8 @@ export function ComponentPicker({ recipes, onClose, onPick }: Props) {
   const [edited, setEdited] = useState(false);
 
   function setForm(open: boolean) {
+    // A view that appears with the keyboard already open does not make room for it.
+    Keyboard.dismiss();
     setCreating(open);
     setEdited(false);
   }

@@ -36,7 +36,12 @@ appId: com.heikyudev.miscostos
     id: "Cantidad de Harina"
 - inputText: "500"
 - takeScreenshot: 02-editor
-- hideKeyboard
+
+# With the keyboard still open: the picker must close it and show its button.
+- tapOn: "Agregar componente"
+- assertVisible: "Crear ingrediente"
+- takeScreenshot: 02b-picker-after-typing
+- tapOn: "Cerrar"
 - scrollUntilVisible:
     element: "100.%"
     centerElement: true
