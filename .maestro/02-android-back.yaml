@@ -1,10 +1,15 @@
 appId: com.heikyudev.miscostos
 ---
-# Continues with the recipe of the first flow. Android's back button must never lose work silently.
-- launchApp
+# Android's back button must never lose work silently.
+- launchApp:
+    clearState: true
 - extendedWaitUntil:
-    visible: "Nueva receta"
+    visible: "Ver con datos de ejemplo"
     timeout: 60000
+- tapOn: "Ver con datos de ejemplo"
+- extendedWaitUntil:
+    visible: "Panqueques.*"
+    timeout: 10000
 - tapOn: "Nueva receta"
 - tapOn:
     id: "Nombre"
@@ -37,6 +42,6 @@ appId: com.heikyudev.miscostos
 - assertVisible: "¿Descartar los cambios?"
 - tapOn: "Descartar"
 - extendedWaitUntil:
-    visible: "Pan casero.*"
+    visible: "Panqueques.*"
     timeout: 10000
 - assertNotVisible: "Borrador.*"

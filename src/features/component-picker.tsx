@@ -1,6 +1,6 @@
 import { randomUUID } from 'expo-crypto';
-import { useState } from 'react';
-import { FlatList, Modal, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, FlatList, KeyboardAvoidingView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ItemDraft } from '@/domain/drafts';
 import { formatQuantity } from '@/domain/numbers';
@@ -31,14 +31,18 @@ function toItem(option: Option): ItemDraft {
 }
 
 interface Props {
-  visible: boolean;
   /** Recipes that can be added without creating a cycle. */
   recipes: readonly Recipe[];
   onClose(): void;
   onPick(item: ItemDraft): void;
 }
 
-export function ComponentPicker({ visible, recipes, onClose, onPick }: Props) {
+/**
+ * Covers the recipe editor. It is part of the screen and not a Modal, because
+ * on Android a Modal is not told about the keyboard and its buttons end up
+ * behind it.
+ */
+export function ComponentPicker({ recipes, onClose, onPick }: Props) {
   const dialogs = useDialogs();
   const [creating, setCreating] = useState(false);
   const [edited, setEdited] = useState(false);
@@ -60,19 +64,25 @@ export function ComponentPicker({ visible, recipes, onClose, onPick }: Props) {
     setForm(false);
   }
 
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      void back();
+      return true;
+    });
+    return () => subscription.remove();
+  });
+
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={() => void back()} statusBarTranslucent navigationBarTranslucent>
-      {visible && (
-        <Content
-          recipes={recipes}
-          creating={creating}
-          onCreate={() => setForm(true)}
-          onEdited={setEdited}
-          onBack={() => void back()}
-          onPick={(item) => { setForm(false); onPick(item); }}
-        />
-      )}
-    </Modal>
+    <View accessibilityViewIsModal style={{ position: 'absolute', inset: 0 }}>
+      <Content
+        recipes={recipes}
+        creating={creating}
+        onCreate={() => setForm(true)}
+        onEdited={setEdited}
+        onBack={() => void back()}
+        onPick={onPick}
+      />
+    </View>
   );
 }
 
@@ -110,13 +120,16 @@ function Content({ recipes, creating, onCreate, onEdited, onBack, onPick }: {
         <Txt variant="title" accessibilityRole="header">{creating ? 'Nuevo ingrediente' : 'Agregar componente'}</Txt>
       </View>
       {creating ? (
-        <IngredientForm
-          initialName={query.trim()}
-          onDirty={onEdited}
-          onSaved={(id, unit) => onPick({ id: randomUUID(), type: 'ingredient', ingredientId: id, quantity: '', unit: usualUnit(unit) })}
-        />
+        // The form expects to start right below a header, as it does in its own screen.
+        <View style={{ flex: 1 }}>
+          <IngredientForm
+            initialName={query.trim()}
+            onDirty={onEdited}
+            onSaved={(id, unit) => onPick({ id: randomUUID(), type: 'ingredient', ingredientId: id, quantity: '', unit: usualUnit(unit) })}
+          />
+        </View>
       ) : (
-        <>
+        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <View style={{ paddingHorizontal: space.l, gap: space.s }}>
             <SearchField label="Buscar ingrediente o receta" value={query} onChangeText={setQuery} />
             <ChipStrip>
@@ -127,6 +140,7 @@ function Content({ recipes, creating, onCreate, onEdited, onBack, onPick }: {
             </ChipStrip>
           </View>
           <FlatList
+            style={{ flex: 1 }}
             data={options}
             keyExtractor={(option) => (option.type === 'ingredient' ? option.ingredient.id : option.recipe.id)}
             keyboardShouldPersistTaps="handled"
@@ -156,7 +170,7 @@ function Content({ recipes, creating, onCreate, onEdited, onBack, onPick }: {
           <View style={{ padding: space.l, paddingBottom: insets.bottom + space.m, borderTopWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}>
             <Button icon="plus" label={query.trim() ? `Crear «${query.trim()}»` : 'Crear ingrediente'} onPress={onCreate} />
           </View>
-        </>
+        </KeyboardAvoidingView>
       )}
     </View>
   );

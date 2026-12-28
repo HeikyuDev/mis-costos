@@ -3,11 +3,16 @@ appId: com.heikyudev.miscostos
 # The share sheet belongs to Android and changes between versions, so it is only
 # checked that something covers the app and that back returns to the same screen.
 # If nothing had opened, back would leave the screen and the last check would fail.
-- launchApp
+- launchApp:
+    clearState: true
 - extendedWaitUntil:
-    visible: "Pan casero.*"
+    visible: "Ver con datos de ejemplo"
     timeout: 60000
-- tapOn: "Pan casero.*"
+- tapOn: "Ver con datos de ejemplo"
+- extendedWaitUntil:
+    visible: "Panqueques.*"
+    timeout: 10000
+- tapOn: "Panqueques.*"
 - extendedWaitUntil:
     visible: "Editar receta"
     timeout: 10000

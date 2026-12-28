@@ -20,11 +20,13 @@ appId: com.heikyudev.miscostos
 - tapOn:
     id: "Buscar ingrediente o receta"
 - inputText: "Harina"
+- takeScreenshot: 01b-picker-keyboard
 - tapOn: "Crear «Harina»"
 - tapOn:
     id: "Precio de compra"
 - inputText: "1500"
 - assertVisible: "1.500"
+- takeScreenshot: 01c-ingredient-keyboard
 - tapOn: "Guardar ingrediente"
 - scrollUntilVisible:
     element:

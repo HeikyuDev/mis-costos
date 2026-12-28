@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Pressable, ScrollView, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps,
+  ActivityIndicator, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View, type PressableProps, type StyleProp, type TextInputProps,
   type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { decimalHint, editNumber, normalizeNumber } from '@/domain/numbers';
@@ -121,6 +121,17 @@ export function Section({ title, action, children, hint }: { title: string; hint
   );
 }
 
+/**
+ * Text style and height of an input. Android can measure an empty height for
+ * the text of an input inside a row, which hides it, so the height is explicit
+ * and follows the text size chosen on the phone.
+ */
+function useInputStyle(): TextStyle {
+  const { fontScale } = useWindowDimensions();
+  const { fontFamily, fontSize, lineHeight } = type.body;
+  return { fontFamily, fontSize, minHeight: Math.max(MIN_TARGET - 2, Math.ceil(lineHeight * fontScale) + 2 * space.s) };
+}
+
 type FieldProps = TextInputProps & {
   label: string;
   hideLabel?: boolean;
@@ -133,6 +144,7 @@ type FieldProps = TextInputProps & {
 
 export function Field({ label, hideLabel, error, hint, prefix, suffix, containerStyle, style, onFocus, onBlur, ...props }: FieldProps) {
   const palette = usePalette();
+  const inputStyle = useInputStyle();
   const [focused, setFocused] = useState(false);
   const color = error ? palette.danger : focused ? palette.primary : palette.fieldBorder;
   const note = error ?? hint;
@@ -157,8 +169,8 @@ export function Field({ label, hideLabel, error, hint, prefix, suffix, container
           onFocus={(event) => { setFocused(true); onFocus?.(event); }}
           onBlur={(event) => { setFocused(false); onBlur?.(event); }}
           style={[
-            type.body,
-            { flex: 1, minWidth: 0, color: palette.text, paddingVertical: space.s, paddingHorizontal: 0, lineHeight: undefined },
+            inputStyle,
+            { flex: 1, minWidth: 0, color: palette.text, paddingVertical: space.s, paddingHorizontal: 0 },
             // The browser preview draws its own focus ring.
             process.env.EXPO_OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle),
             style,
@@ -208,6 +220,7 @@ export function NumberField({ value, onChangeText, style, hint, onBlur, onSelect
 
 export function SearchField({ value, onChangeText, label }: { value: string; onChangeText(text: string): void; label: string }) {
   const palette = usePalette();
+  const inputStyle = useInputStyle();
   return (
     <View
       style={{
@@ -227,7 +240,7 @@ export function SearchField({ value, onChangeText, label }: { value: string; onC
         returnKeyType="search"
         autoCorrect={false}
         style={[
-          type.body, { flex: 1, minWidth: 0, color: palette.text, paddingVertical: space.s, lineHeight: undefined },
+          inputStyle, { flex: 1, minWidth: 0, color: palette.text, paddingVertical: space.s },
           process.env.EXPO_OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle),
         ]}
       />
