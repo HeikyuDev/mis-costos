@@ -1,0 +1,64 @@
+appId: com.heikyudev.miscostos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Crear receta"
+    timeout: 60000
+- takeScreenshot: 01-empty
+
+# Create a recipe with a new ingredient: 500 g of flour bought at 1.500 per kilo, plus 100 %.
+- tapOn: "Crear receta"
+- tapOn:
+    id: "Nombre"
+- inputText: "Pan casero"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Agregar componente"
+    centerElement: true
+- tapOn: "Agregar componente"
+- tapOn:
+    id: "Buscar ingrediente o receta"
+- inputText: "Harina"
+- tapOn: "Crear «Harina»"
+- tapOn:
+    id: "Precio de compra"
+- inputText: "1500"
+- assertVisible: "1.500"
+- tapOn: "Guardar ingrediente"
+- scrollUntilVisible:
+    element:
+      id: "Cantidad de Harina"
+    timeout: 10000
+- tapOn:
+    id: "Cantidad de Harina"
+- inputText: "500"
+- takeScreenshot: 02-editor
+- hideKeyboard
+- scrollUntilVisible:
+    element: "100.%"
+    centerElement: true
+- tapOn: "100.%"
+- tapOn: "Guardar"
+- extendedWaitUntil:
+    visible: "Editar receta"
+    timeout: 10000
+- assertVisible: "Precio por porción"
+- assertVisible: ".*1\\.500,00"
+- takeScreenshot: 03-recipe
+- back
+
+# Theme and persistence across a restart.
+- tapOn: "Ajustes.*"
+- tapOn: "Oscuro"
+- takeScreenshot: 04-settings-dark
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Nueva receta"
+    timeout: 60000
+- assertVisible: "Pan casero.*"
+- takeScreenshot: 05-recipes-dark
+- tapOn: "Estadísticas.*"
+- assertVisible: "Qué pesa más en el costo"
+- takeScreenshot: 06-stats-dark

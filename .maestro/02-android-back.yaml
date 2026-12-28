@@ -1,0 +1,42 @@
+appId: com.heikyudev.miscostos
+---
+# Continues with the recipe of the first flow. Android's back button must never lose work silently.
+- launchApp
+- extendedWaitUntil:
+    visible: "Nueva receta"
+    timeout: 60000
+- tapOn: "Nueva receta"
+- tapOn:
+    id: "Nombre"
+- inputText: "Borrador"
+- hideKeyboard
+- back
+- assertVisible: "¿Descartar los cambios?"
+- tapOn: "Seguir editando"
+- assertVisible: "Borrador"
+
+# Inside the picker, back goes from the new ingredient to the list, and then to the recipe.
+- scrollUntilVisible:
+    element: "Agregar componente"
+    centerElement: true
+- tapOn: "Agregar componente"
+- tapOn: "Crear ingrediente"
+- tapOn:
+    id: "Precio de compra"
+- inputText: "10"
+- hideKeyboard
+- back
+- assertVisible: "¿Descartar el ingrediente?"
+- tapOn: "Descartar"
+- assertVisible: "Crear ingrediente"
+- takeScreenshot: 01-picker
+- back
+- assertNotVisible: "Crear ingrediente"
+
+- back
+- assertVisible: "¿Descartar los cambios?"
+- tapOn: "Descartar"
+- extendedWaitUntil:
+    visible: "Pan casero.*"
+    timeout: 10000
+- assertNotVisible: "Borrador.*"

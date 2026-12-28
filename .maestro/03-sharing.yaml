@@ -1,0 +1,39 @@
+appId: com.heikyudev.miscostos
+---
+# The share sheet belongs to Android and changes between versions, so it is only
+# checked that something covers the app and that back returns to the same screen.
+# If nothing had opened, back would leave the screen and the last check would fail.
+- launchApp
+- extendedWaitUntil:
+    visible: "Pan casero.*"
+    timeout: 60000
+- tapOn: "Pan casero.*"
+- extendedWaitUntil:
+    visible: "Editar receta"
+    timeout: 10000
+- tapOn: "Más opciones"
+- tapOn: "Compartir en PDF"
+- extendedWaitUntil:
+    notVisible: "Editar receta"
+    timeout: 30000
+- takeScreenshot: 01-share-pdf
+- back
+- extendedWaitUntil:
+    visible: "Editar receta"
+    timeout: 10000
+- back
+
+- tapOn: "Ajustes.*"
+- scrollUntilVisible:
+    element: "Exportar respaldo"
+    centerElement: true
+- tapOn: "Exportar respaldo"
+- tapOn: "Compartir.*"
+- extendedWaitUntil:
+    notVisible: "Exportar respaldo"
+    timeout: 30000
+- takeScreenshot: 02-share-backup
+- back
+- extendedWaitUntil:
+    visible: "Exportar respaldo"
+    timeout: 10000
